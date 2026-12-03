@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기계학습 단원정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a graded worksheet that feels like the companion of the lab page
+   IDEA the unit-review worksheet handed back with a marked score card on top
+   PICTURE the score card in the hero (total and three area bars), then the k-means mini lab with elbow chart
+   COLOUR same as the lab: white ground, iris-violet band, iris-signal yellow; cluster palette violet, blue, ochre, green
+   TYPE IBM Plex Sans KR 700 titles + IBM Plex Sans KR text, IBM Plex Mono for code blanks
+   LAYOUT laptop: title and student fields left, score card right; one column of question cards; sticky grading dock at the bottom; phone: stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#13111e);--ink:light-dark(#1a1631,#eceaf6);--mute:light-dark(#5d5876,#aaa6c4);
+--line:light-dark(#e3dff1,#312c4a);--panel:light-dark(#f5f3fc,#1a1730);--card:light-dark(#ffffff,#221e3a);
+--iris:light-dark(#3b2a9e,#2b2070);--tint:light-dark(#ebe7fb,#2d2756);--ac:light-dark(#4b36c9,#b3a6ff);--sun:#ffc93c;
+--s0:light-dark(#d9730d,#ffa94d);--s1:light-dark(#d6336c,#f783ac);--s2:light-dark(#0c8577,#3fd0bd);
+--ok:light-dark(#2b8a3e,#69db7c);--bad:light-dark(#c92a2a,#ff8787);--mid:light-dark(#b25e00,#ffc078);--code:light-dark(#1d1838,#0c0a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+h3{font-size:18px;font-weight:600}
+p{margin:.5em 0}
+a{color:var(--ac)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.alt{background:var(--panel)}
+.small{font-size:14px}.mute{color:var(--mute)}
+.hero{background:var(--iris);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.hero a{color:var(--sun);font-weight:600}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;margin-top:20px;max-width:440px}
+.who label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.who input{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff}
+.who input::placeholder{color:rgba(255,255,255,.6)}
+.who input[aria-invalid=true]{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+.who input:disabled{opacity:.7}
+.whomsg{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--sun)}.whomsg:empty{display:none}
+.scard{background:var(--card);color:var(--ink);border-radius:18px;padding:22px 24px;display:grid;gap:12px}
+.big{display:flex;align-items:baseline;gap:8px}
+.big b{font-size:clamp(56px,8vw,80px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac)}
+.big span{font-size:20px;color:var(--mute)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;width:0;border-radius:6px;background:var(--ac);transition:width .4s}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{background:var(--iris);color:#fff;font-weight:700;font-size:15px;padding:4px 11px;border-radius:8px;white-space:nowrap}
+.lead2{max-width:70ch;margin:12px 0 0}
+.prob{margin-top:18px;background:var(--tint);border-radius:14px;padding:16px 18px}
+.prob b{color:var(--ac)}
+.qs{display:grid;gap:16px;margin-top:22px}
+.q{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;transition:border-color .2s}
+.alt .q{border-color:var(--line)}
+.q.ok{border-color:var(--ok)}.q.part{border-color:var(--mid)}.q.bad{border-color:var(--bad)}
+.qh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.qh h3{font-size:17px;line-height:1.45}
+.qh h3 .n{color:var(--ac);margin-right:6px}
+.pts{flex:none;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--tint);color:var(--ac);white-space:nowrap}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px;background:var(--card)}
+.opt:hover{border-color:var(--ac)}
+.opt:has(input:checked){border-color:var(--ac);background:var(--tint)}
+.opt input{margin:3px 0 0;width:18px;height:18px;flex:none;accent-color:var(--ac)}
+.opt code,.ord code{font:14px "IBM Plex Mono",ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.keys{display:grid;gap:4px;margin:12px 0 0;padding:12px 14px;background:var(--panel);border-radius:10px;font-size:15px;list-style:none}
+.keys b{display:inline-block;width:1.6em;color:var(--ac)}
+.mt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:12px}
+.mt label{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-weight:500}
+select,.num,textarea{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+select.right,.num.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+select.wrong,.num.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+textarea{min-height:150px;line-height:1.6;resize:vertical}
+.ord{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;counter-reset:o}
+.ord li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px 6px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.ord li::before{counter-increment:o;content:counter(o);font-weight:700;color:var(--ac)}
+.ord li.right{border-color:var(--ok)}.ord li.wrong{border-color:var(--bad)}
+.mv{display:flex;gap:4px}
+.mv button{font:inherit;width:44px;height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:16px}
+.mv button:disabled{opacity:.35;cursor:default}
+.cb{margin:12px 0 0;overflow-x:auto;background:var(--code);color:#ebe8ff;border-radius:12px;padding:14px 16px;font:15px/2 "IBM Plex Mono",ui-monospace,Consolas,monospace;white-space:pre}
+.cb .cm{color:#a59dd6}
+.cb input{font:inherit;line-height:1.3;background:#2e2856;color:#fff;border:1.5px dashed #a59dd6;border-radius:6px;padding:2px 6px;min-height:34px}
+.cb input.right{border:2px solid #69db7c}.cb input.wrong{border:2px solid #ff8787}
+.numrow{display:flex;gap:10px;align-items:center;margin-top:12px;max-width:320px}
+.numrow span{white-space:nowrap}
+.srt{display:grid;gap:8px;margin-top:12px}
+.srt .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+.srt .r.right{border-color:var(--ok)}.srt .r.wrong{border-color:var(--bad)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-size:14px;min-height:40px}
+.seg label:has(input:checked){border-color:var(--ac);background:var(--tint);color:var(--ac);font-weight:600}
+.seg input{accent-color:var(--ac)}
+.fb{margin:12px 0 0;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--panel)}
+.fb:empty{display:none}
+.good{color:var(--ok)}.no{color:var(--bad)}.midc{color:var(--mid)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--mute)}
+.chip.on{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.mini{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font-size:13px;fill:var(--mute)}
+svg .al{fill:var(--ink);font-weight:600}
+svg .lb{paint-order:stroke;stroke:var(--card);stroke-width:4px;fill:var(--ink);font-weight:600}
+.gl{stroke:var(--line);stroke-width:1}
+.ctl{display:grid}
+.ctl label{display:flex;justify-content:space-between;font-weight:500}
+.ctl output{font-weight:700;color:var(--ac);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ac);border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--ac);margin-top:-8px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ac);border:3px solid var(--card)}
+.tbl{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl th{font-size:13px;color:var(--mute);font-weight:600}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:0}
+.kv{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:8px}
+.kv b{font-variant-numeric:tabular-nums}
+.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ac)}
+.btn.pri{background:var(--iris);border-color:var(--iris);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.mv button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.dock{position:sticky;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.dock .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px max(5vw,16px)}
+.dock .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.prog{display:flex;align-items:center;gap:10px;font-size:15px}
+.prog .t{width:120px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog .t i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--ac)}
+.res{display:grid;gap:16px;margin-top:20px}
+.self th,.self td{white-space:normal;vertical-align:top}
+.self th{text-align:left}.self td:nth-child(2),.self td:nth-child(3){text-align:center;white-space:nowrap}.self th:nth-child(2),.self th:nth-child(3){text-align:center}
+.yes{color:var(--ok);font-weight:700}.nope{color:var(--bad);font-weight:700}
+.scroll{overflow-x:auto}
+.sent,.warn{margin:0 0 14px;padding:10px 14px;border-radius:10px;font-size:15px}
+.sent{background:color-mix(in srgb,var(--ok) 12%,var(--card));border:1.5px solid var(--ok)}
+.warn{background:color-mix(in srgb,var(--mid) 12%,var(--card));border:1.5px solid var(--mid)}
+.dmsg{width:100%;margin:0;font-size:14px;font-weight:600;color:var(--bad)}.dmsg.busy{color:var(--ink)}
+.q :disabled{cursor:not-allowed}.btn:disabled{opacity:.6;cursor:default}
+[hidden]{display:none!important}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.hero .wrap,.mini{grid-template-columns:minmax(0,1fr)}.mt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.srt .r{grid-template-columns:minmax(0,1fr)}.cb{font-size:14px}.prog .t{width:56px}.cb{white-space:pre-wrap;overflow-wrap:anywhere}.dock .wrap{gap:4px 10px;padding:6px 16px}.dock .row{gap:4px 12px}.dock .row:last-child{width:100%}.dock .row:last-child .btn{flex:1}.chk,.prog{font-size:14px}.self{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>기계학습 단원정리</h1>
+   <p class="lead2">교과서 88~89쪽 「기계학습」 정리를 풀어 보는 자동 채점 문제지예요. 막히는 문제는 <a id="labTop" href="기계학습_실험실.html" target="_blank" rel="noopener">기계학습 실험실</a>에서 직접 실험해 보고 답하세요. 학번과 이름을 쓰고 문제를 다 풀면 맨 아래 ‘제출하기’를 누르세요. 제출하면 바로 채점되고 결과가 선생님께 전달돼요.</p>
+   <div class="who"><label for="no">학번<input id="no" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 10312" aria-describedby="whoMsg"></label><label for="nm">이름<input id="nm" autocomplete="off" maxlength="20" placeholder="예: 김하늘" aria-describedby="whoMsg"></label></div>
+   <p class="whomsg" id="whoMsg" role="alert"></p>
+   <p class="small" style="opacity:.8;margin-top:12px">답은 제출하기 전까지 이 브라우저에 임시로 저장돼요. 서술형은 핵심어를 찾아 자동으로 매긴 참고 점수예요.</p>
+  </div>
+  <div class="scard" aria-live="polite">
+   <div class="big"><b id="tot">–</b><span>/ 100점</span></div>
+   <div class="small mute" id="totNote">제출 전이에요. 답한 문항 0 / 15</div>
+   <div class="bars" id="areaBars"></div>
+  </div>
+ </div>
+</header>
+<main>
+<section class="band" id="s1"><div class="wrap">
+ <div class="sh"><span class="tag">1 지식·이해</span><h2>문제에 맞는 알고리즘 고르기</h2></div>
+ <div class="prob"><b>(가) 문제</b> 붓꽃 150송이의 꽃잎 길이·너비와 꽃받침 길이·너비를 재어 두었지만, 어떤 품종인지 이름표는 붙어 있지 않아요. 이 측정값만으로 서로 다른 꽃을 구분할 수 있을까요?</div>
+ <div class="qs" data-sec="s1"></div>
+</div></section>
+
+<section class="band alt" id="s2"><div class="wrap">
+ <div class="sh"><span class="tag">2 과정·기능</span><h2>코드로 (가) 문제 해결하기</h2></div>
+ <p class="lead2">교과서처럼 붓꽃 데이터의 열 이름을 한글(꽃잎 길이, 꽃잎 너비 …)로 바꾼 데이터프레임 <code>df3</code>가 있다고 가정해요. 빈칸에는 파이썬 코드를 그대로 써요. 대소문자도 구분해요.</p>
+ <div class="qs" data-sec="s2"></div>
+</div></section>
+
+<section class="band" id="s3"><div class="wrap">
+ <div class="sh"><span class="tag">3 가치·태도</span><h2>실험하고 가장 알맞은 그룹 수 찾기</h2></div>
+ <p class="lead2">아래 미니 실험실은 꽃잎 길이와 꽃잎 너비로 k-평균 군집을 실행해요. scikit-learn의 <code>n_init=10</code>처럼 시작점을 10번 바꿔 실행하고 가장 좋은 결과를 보여 줘요. k를 바꿔 가며 3-1~3-3을 풀어 보세요.</p>
+ <div class="mini">
+  <div class="pane">
+   <h3>붓꽃 군집 결과 <span class="small mute">★ 군집 중심</span></h3>
+   <div class="fig"><svg id="sc" role="img" aria-label="꽃잎 길이와 너비로 본 k-평균 군집 결과 산점도"></svg></div>
+   <div class="kv" id="leg"></div>
+  </div>
+  <div class="pane" style="display:grid;gap:10px;align-content:start">
+   <div class="ctl"><label for="kk">군집 수 k <output id="kkO">3</output></label><input type="range" id="kk" min="1" max="6" step="1" value="3"></div>
+   <div class="kv"><span>거리 제곱합(관성) <b id="inr"></b></span></div>
+   <p class="small mute" style="margin:0">거리 제곱합: 꽃마다 자기 군집 중심까지 거리를 제곱해 모두 더한 값이에요. 작을수록 군집이 촘촘해요.</p>
+   <div class="fig" style="min-height:210px"><svg id="el" role="img" aria-label="k에 따른 거리 제곱합 그래프"></svg></div>
+   <div class="scroll"><table class="tbl" id="ct"></table></div>
+   <p class="small mute" style="margin:0">표: 군집마다 실제 품종이 몇 송이씩 들어갔는지 세었어요. 학습할 때는 품종을 쓰지 않았어요.</p>
+  </div>
+ </div>
+ <div class="qs" data-sec="s3"></div>
+</div></section>
+
+<section class="band alt" id="s4"><div class="wrap">
+ <div class="sh"><span class="tag">선택 활동</span><h2>보충과 심화</h2></div>
+ <p class="lead2">두 문제 모두 채점에 들어가요. 보충은 개념 정리, 심화는 군집 결과를 그림으로 그리는 코드예요.</p>
+ <div class="qs" data-sec="s4"></div>
+</div></section>
+
+<section class="band" id="result"><div class="wrap">
+ <div class="sh"><span class="tag">결과</span><h2>내 실력 점검하기</h2></div>
+ <div class="res">
+  <div class="pane" id="resBox"><p class="mute" style="margin:0">아직 제출하지 않았어요. 문제를 다 풀고 아래 ‘제출하기’를 누르면 채점 결과가 여기에 나와요.</p></div>
+  <div class="pane">
+   <h3>내 계획 점검하기 <span class="small mute">(채점하지 않아요)</span></h3>
+   <p class="small">‘기계학습으로 풀 수 있는 문제는 어떤 특성이 있고, 어떻게 해결할까?’라는 단원의 핵심 질문에 내 말로 답해 보세요.</p>
+   <textarea id="plan" maxlength="2000" aria-label="핵심 질문에 대한 내 답"></textarea>
+  </div>
+ </div>
+</div></section>
+</main>
+<div class="dock"><div class="wrap">
+ <p class="dmsg" id="subMsg" role="status" hidden></p>
+ <div class="row"><div class="prog"><span class="t"><i id="progBar"></i></span><span id="progTxt">0 / 15 문항</span></div>
+  <label class="chk" id="ansRow" hidden><input type="checkbox" id="showAns">틀린 문제 정답 보기</label></div>
+ <div class="row">
+  <button class="btn" type="button" id="resetAll">모두 지우기</button>
+  <button class="btn pri" type="button" id="submit">제출하기</button>
+ </div>
+</div></div>
+<footer class="band"><div class="wrap"><p>붓꽃 데이터는 R. A. Fisher(1936)가 소개한 공개 데이터예요. 문제는 교과서 단원정리의 활동 흐름을 따라 새로 만들었어요.</p></div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const mkR=s=>{let t=s%2147483646+1;return()=>(t=t*16807%2147483647)/2147483647};
+const LAB_URL='https://claude.ai/artifact/5WUVUi8hvuQafDvN6UsU15';
+const inFrame=(()=>{try{return window.self!==window.top}catch(_){return true}})();
+const lab=h=>(inFrame?LAB_URL:'기계학습_실험실.html')+(h?'#'+h:'');
+$('#labTop').href=lab('');
+
+const RAW=`5.1,3.5,1.4,0.2 4.9,3.0,1.4,0.2 4.7,3.2,1.3,0.2 4.6,3.1,1.5,0.2 5.0,3.6,1.4,0.2 5.4,3.9,1.7,0.4 4.6,3.4,1.4,0.3 5.0,3.4,1.5,0.2 4.4,2.9,1.4,0.2 4.9,3.1,1.5,0.1
+5.4,3.7,1.5,0.2 4.8,3.4,1.6,0.2 4.8,3.0,1.4,0.1 4.3,3.0,1.1,0.1 5.8,4.0,1.2,0.2 5.7,4.4,1.5,0.4 5.4,3.9,1.3,0.4 5.1,3.5,1.4,0.3 5.7,3.8,1.7,0.3 5.1,3.8,1.5,0.3
+5.4,3.4,1.7,0.2 5.1,3.7,1.5,0.4 4.6,3.6,1.0,0.2 5.1,3.3,1.7,0.5 4.8,3.4,1.9,0.2 5.0,3.0,1.6,0.2 5.0,3.4,1.6,0.4 5.2,3.5,1.5,0.2 5.2,3.4,1.4,0.2 4.7,3.2,1.6,0.2
+4.8,3.1,1.6,0.2 5.4,3.4,1.5,0.4 5.2,4.1,1.5,0.1 5.5,4.2,1.4,0.2 4.9,3.1,1.5,0.2 5.0,3.2,1.2,0.2 5.5,3.5,1.3,0.2 4.9,3.6,1.4,0.1 4.4,3.0,1.3,0.2 5.1,3.4,1.5,0.2
+5.0,3.5,1.3,0.3 4.5,2.3,1.3,0.3 4.4,3.2,1.3,0.2 5.0,3.5,1.6,0.6 5.1,3.8,1.9,0.4 4.8,3.0,1.4,0.3 5.1,3.8,1.6,0.2 4.6,3.2,1.4,0.2 5.3,3.7,1.5,0.2 5.0,3.3,1.4,0.2
+7.0,3.2,4.7,1.4 6.4,3.2,4.5,1.5 6.9,3.1,4.9,1.5 5.5,2.3,4.0,1.3 6.5,2.8,4.6,1.5 5.7,2.8,4.5,1.3 6.3,3.3,4.7,1.6 4.9,2.4,3.3,1.0 6.6,2.9,4.6,1.3 5.2,2.7,3.9,1.4
+5.0,2.0,3.5,1.0 5.9,3.0,4.2,1.5 6.0,2.2,4.0,1.0 6.1,2.9,4.7,1.4 5.6,2.9,3.6,1.3 6.7,3.1,4.4,1.4 5.6,3.0,4.5,1.5 5.8,2.7,4.1,1.0 6.2,2.2,4.5,1.5 5.6,2.5,3.9,1.1
+5.9,3.2,4.8,1.8 6.1,2.8,4.0,1.3 6.3,2.5,4.9,1.5 6.1,2.8,4.7,1.2 6.4,2.9,4.3,1.3 6.6,3.0,4.4,1.4 6.8,2.8,4.8,1.4 6.7,3.0,5.0,1.7 6.0,2.9,4.5,1.5 5.7,2.6,3.5,1.0
+5.5,2.4,3.8,1.1 5.5,2.4,3.7,1.0 5.8,2.7,3.9,1.2 6.0,2.7,5.1,1.6 5.4,3.0,4.5,1.5 6.0,3.4,4.5,1.6 6.7,3.1,4.7,1.5 6.3,2.3,4.4,1.3 5.6,3.0,4.1,1.3 5.5,2.5,4.0,1.3
+5.5,2.6,4.4,1.2 6.1,3.0,4.6,1.4 5.8,2.6,4.0,1.2 5.0,2.3,3.3,1.0 5.6,2.7,4.2,1.3 5.7,3.0,4.2,1.2 5.7,2.9,4.2,1.3 6.2,2.9,4.3,1.3 5.1,2.5,3.0,1.1 5.7,2.8,4.1,1.3
+6.3,3.3,6.0,2.5 5.8,2.7,5.1,1.9 7.1,3.0,5.9,2.1 6.3,2.9,5.6,1.8 6.5,3.0,5.8,2.2 7.6,3.0,6.6,2.1 4.9,2.5,4.5,1.7 7.3,2.9,6.3,1.8 6.7,2.5,5.8,1.8 7.2,3.6,6.1,2.5
+6.5,3.2,5.1,2.0 6.4,2.7,5.3,1.9 6.8,3.0,5.5,2.1 5.7,2.5,5.0,2.0 5.8,2.8,5.1,2.4 6.4,3.2,5.3,2.3 6.5,3.0,5.5,1.8 7.7,3.8,6.7,2.2 7.7,2.6,6.9,2.3 6.0,2.2,5.0,1.5
+6.9,3.2,5.7,2.3 5.6,2.8,4.9,2.0 7.7,2.8,6.7,2.0 6.3,2.7,4.9,1.8 6.7,3.3,5.7,2.1 7.2,3.2,6.0,1.8 6.2,2.8,4.8,1.8 6.1,3.0,4.9,1.8 6.4,2.8,5.6,2.1 7.2,3.0,5.8,1.6
+7.4,2.8,6.1,1.9 7.9,3.8,6.4,2.0 6.4,2.8,5.6,2.2 6.3,2.8,5.1,1.5 6.1,2.6,5.6,1.4 7.7,3.0,6.1,2.3 6.3,3.4,5.6,2.4 6.4,3.1,5.5,1.8 6.0,3.0,4.8,1.8 6.9,3.1,5.4,2.1
+6.7,3.1,5.6,2.4 6.9,3.1,5.1,2.3 5.8,2.7,5.1,1.9 6.8,3.2,5.9,2.3 6.7,3.3,5.7,2.5 6.7,3.0,5.2,2.3 6.3,2.5,5.0,1.9 6.5,3.0,5.2,2.0 6.2,3.4,5.4,2.3 5.9,3.0,5.1,1.8`;
+const D=RAW.trim().split(/\s+/).map((r,i)=>({v:r.split(',').map(Number),s:Math.floor(i/50)}));
+const SN=['세토사','버시컬러','버지니카'];
+const CP=['#7048e8','#1971c2','#b07d00','#5c940d','#e8590c','#868e96'];
+
+/* ---------- k-means (petal length, petal width), best of 10 starts ---------- */
+const P=D.map(d=>[d.v[2],d.v[3]]),d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+const runKM=(k,r)=>{const c=[P[Math.floor(r()*P.length)].slice()];
+ while(c.length<k){const w=P.map(p=>Math.min(...c.map(q=>d2(p,q)))),tot=w.reduce((a,b)=>a+b,0);let x=r()*tot,i=0;while(i<P.length-1&&x>w[i]){x-=w[i];i++}c.push(P[i].slice())}
+ let a=null;for(let it=0;it<100;it++){const na=P.map(p=>{let b=0;c.forEach((q,j)=>{if(d2(p,q)<d2(p,c[b]))b=j});return b});const same=a&&na.every((v,i)=>v===a[i]);a=na;if(same)break;
+  for(let j=0;j<k;j++){const m=P.filter((p,i)=>a[i]===j);if(m.length)c[j]=[mean(m.map(p=>p[0])),mean(m.map(p=>p[1]))]}}
+ return{c,a,inert:P.reduce((s,p,i)=>s+d2(p,c[a[i]]),0)}};
+const KM=[null];
+{const r=mkR(7);for(let k=1;k<=6;k++){let best=null;for(let n=0;n<10;n++){const x=runKM(k,r);if(!best||x.inert<best.inert)best=x}
+ const ord=best.c.map((c,j)=>[c[0],j]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),map=[];ord.forEach((j,nj)=>{map[j]=nj});
+ const a=best.a.map(j=>map[j]),tab=ord.map((_,nj)=>{const t=[0,0,0];D.forEach((d,i)=>{if(a[i]===nj)t[d.s]++});return t});
+ KM.push({c:ord.map(j=>best.c[j]),a,inert:best.inert,tab,match:tab.reduce((s,t)=>s+Math.max(...t),0)})}}
+
+/* ---------- questions ---------- */
+const AREAS=['지식·이해','과정·기능','가치·태도'];
+const STEPS=['문제 정의','데이터 수집','데이터 전처리','유형·알고리즘 선정','모델 학습','성능 평가·수정'];
+const KEYS=['가장 가까운 k개 이웃의 다수결로 범주를 정한다.','데이터를 가장 잘 나타내는 직선을 찾아 수치를 예측한다.','k개의 중심을 두고, 가까운 점끼리 묶고 중심을 옮기기를 반복한다.','예·아니요 질문을 이어 가며 데이터를 나눈다.','입력을 0~1 사이 확률로 바꿔 두 범주 중 하나로 분류한다.','두 범주 사이의 여백(마진)이 가장 넓은 경계를 찾는다.'];
+const KL=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ'];
+const SORT=[['정답(레이블)이 있는 데이터로 학습한다.',0],['정답 없이 데이터의 구조나 패턴을 찾는다.',1],['데이터에서 규칙이나 패턴을 찾아 모델을 만든다.',2],['분류와 회귀 문제에 쓰인다.',0],['k-평균처럼 비슷한 데이터끼리 묶는 군집에 쓰인다.',1],['학습 전에 결측치·이상치 처리 같은 전처리가 필요하다.',2]];
+const SORTL=['지도학습만','비지도학습만','둘 다(공통점)'];
+const QS=[
+ {id:'1-1',sec:'s1',area:0,pts:4,type:'mc',q:'(가) 문제를 풀기에 알맞은 기계학습 유형은 무엇일까요?',opts:['지도학습 – 분류','지도학습 – 회귀','비지도학습 – 군집','강화학습'],ans:2,ex:'품종 이름표(정답)가 없으니, 정답 없이 비슷한 꽃끼리 묶는 비지도학습의 군집이에요.',hint:'데이터에 정답(품종 이름표)이 있는지부터 확인해 보세요.',lab:'u4'},
+ {id:'1-2',sec:'s1',area:0,pts:4,type:'mc',q:'(가) 문제 해결에 필요한 알고리즘은 무엇일까요?',opts:['k-최근접 이웃(k-NN)','선형 회귀','k-평균(k-means)','로지스틱 회귀'],ans:2,ex:'k-NN은 이웃의 정답으로 투표하므로 정답이 있어야 해요. 정답 없이 묶는 알고리즘은 k-평균이에요.',hint:'나머지 셋은 모두 정답이 있어야 쓸 수 있는 지도학습 알고리즘이에요.',lab:'u4'},
+ {id:'1-3',sec:'s1',area:0,pts:12,type:'match',q:'알고리즘과 특징을 알맞게 연결해 보세요. (각 2점)',items:[['선형 회귀',1],['로지스틱 회귀',4],['의사결정트리',3],['서포트 벡터 머신',5],['k-최근접 이웃',0],['k-평균',2]],ex:'알고리즘마다 학습 유형(분류·회귀·군집)과 판단 방법이 달라요.',hint:'실험실 1-4의 ‘대표 알고리즘 한눈에’ 카드를 참고하세요.',lab:'u4'},
+ {id:'1-4',sec:'s1',area:0,pts:5,type:'order',q:'기계학습으로 문제를 해결하는 과정을 순서대로 놓아 보세요. (화살표 버튼으로 옮겨요)',start:[2,0,4,1,5,3],ex:'문제 정의 → 데이터 수집 → 데이터 전처리 → 유형·알고리즘 선정 → 모델 학습 → 성능 평가·수정 순서예요.',hint:'제자리에 놓인 단계 수만큼 부분 점수를 받아요. 실험실 맨 위 6개 정거장을 확인해 보세요.',lab:''},
+ {id:'2-1',sec:'s2',area:1,pts:9,type:'code',q:'① 문제 해결에 필요한 알고리즘 모듈을 불러오고, 꽃을 세 무리로 나누는 모델을 만들어 보세요. (각 3점)',code:'from ⟨0⟩ import ⟨1⟩\nmodel = KMeans(n_clusters = ⟨2⟩)',blanks:[['sklearn.cluster'],['KMeans'],['3']],ex:'k-평균은 scikit-learn의 sklearn.cluster 모듈에 있는 KMeans 클래스예요. n_clusters는 나눌 군집 수예요.',hint:'군집(cluster) 알고리즘이 들어 있는 모듈 이름을 떠올려 보세요.',lab:'u4'},
+ {id:'2-2',sec:'s2',area:1,pts:4,type:'mc',q:'② 학습에 쓸 꽃잎 길이와 꽃잎 너비 열만 골라 df4에 저장하는 코드는?',code:true,opts:["df4 = df3.loc[:, ['꽃잎 길이', '꽃잎 너비']]","df4 = df3.loc[['꽃잎 길이', '꽃잎 너비'], :]","df4 = df3.drop(['꽃잎 길이', '꽃잎 너비'], axis=1)","df4 = df3['꽃잎 길이', '꽃잎 너비']"],ans:0,ex:'loc[행, 열]에서 행 자리에 :를 쓰면 모든 행, 열 자리에 목록을 쓰면 그 열만 골라요.',hint:'loc[행, 열] 순서예요. drop은 열을 지우는 함수예요.',lab:'u3'},
+ {id:'2-3',sec:'s2',area:1,pts:6,type:'code',q:'③ 모델을 학습시키고, 꽃마다 군집 번호를 붙여 보세요. (각 3점)',code:"model.⟨0⟩(df4)                        # 학습\ndf4['predicted'] = model.⟨1⟩(df4)      # 군집 번호 붙이기",blanks:[['fit'],['predict']],ex:'fit()으로 학습하고 predict()로 각 데이터가 속한 군집 번호를 얻어요.',hint:'학습은 ‘맞추다’, 예측은 ‘예측하다’라는 영어 동사예요.',lab:'u5'},
+ {id:'2-4',sec:'s2',area:1,pts:3,type:'code',q:'④ 군집 번호가 1인 꽃만 골라 출력하는 코드를 완성해 보세요.',code:"idx1 = df4.loc[df4['predicted'] == ⟨0⟩]\nprint(idx1)",blanks:[['1']],ex:'조건식 df4[\'predicted\'] == 1이 참인 행만 loc으로 골라요.',hint:'군집 번호는 숫자예요.',lab:''},
+ {id:'2-5',sec:'s2',area:1,pts:5,type:'mc',q:'⑤ 실행 결과 predicted 열에 나온 0, 1, 2는 무엇을 뜻할까요?',opts:['세토사·버시컬러·버지니카의 품종 번호','비슷한 꽃끼리 묶은 군집 번호(이름표는 아니며, 실행할 때마다 번호가 바뀔 수 있음)','각 꽃을 얼마나 정확히 예측했는지 나타내는 점수','꽃잎 길이가 짧은 순서대로 매긴 순위'],ans:1,ex:'k-평균은 품종을 모른 채 묶기만 해요. 0·1·2는 묶음의 번호일 뿐, 어떤 품종인지는 사람이 결과를 보고 해석해요.',hint:'학습할 때 품종(정답)을 썼는지 떠올려 보세요.',lab:'u4'},
+ {id:'3-1',sec:'s3',area:1,pts:6,type:'num',q:'k = 3일 때 거리 제곱합(관성)은 얼마인가요? 소수 첫째 자리까지 반올림해 쓰세요.',unit:'',target:()=>KM[3].inert,tol:.06,fmt:()=>KM[3].inert.toFixed(1),ex:'미니 실험실의 k를 3으로 두면 거리 제곱합이 나와요.',hint:'미니 실험실의 슬라이더를 3에 두고 값을 읽어 보세요.'},
+ {id:'3-2',sec:'s3',area:1,pts:6,type:'num',q:'k = 3 결과표에서 군집마다 가장 많은 품종의 수를 모두 더하면 몇 송이인가요? (군집이 실제 품종과 맞아떨어진 꽃의 수)',unit:'송이',target:()=>KM[3].match,tol:.01,fmt:()=>String(KM[3].match),ex:()=>`군집마다 가장 많은 품종은 ${KM[3].tab.map(t=>Math.max(...t)).join(', ')}송이라 모두 ${KM[3].match}송이(약 ${Math.round(KM[3].match/1.5)}%)예요.`,hint:'표의 각 행에서 가장 큰 수만 골라 더해요.'},
+ {id:'3-3',sec:'s3',area:2,pts:6,type:'mc',q:'(가) 문제에서 가장 알맞은 그룹 수로 k = 3을 고른다면, 그 근거로 가장 알맞은 것은?',opts:['k를 늘릴수록 거리 제곱합이 작아지므로, 가장 큰 k가 언제나 가장 좋다.','k = 3 다음부터는 k를 늘려도 거리 제곱합이 조금씩만 줄고, 세 군집이 실제 품종 구성과도 잘 맞는다.','거리 제곱합이 0이 되는 k를 골라야 한다.','k = 1일 때 모든 꽃이 한 무리라 가장 단순하므로 좋다.'],ans:1,ex:'k를 늘리면 거리 제곱합은 늘 줄어들어요. 줄어드는 폭이 확 작아지는 지점(팔꿈치)과 결과를 해석할 수 있는지를 함께 보고 k를 정해요.',hint:'그래프에서 k = 3 전후로 줄어드는 폭을 비교해 보세요.'},
+ {id:'3-4',sec:'s3',area:2,pts:10,type:'text',q:'기계학습으로 (가) 문제를 해결한 과정을 3~5문장으로 써 보세요. 어떤 유형과 알고리즘을 골랐는지, 어떤 데이터를 썼는지, 어떻게 학습했는지, 그룹 수를 어떻게 정했는지를 넣어요.',rubric:[['학습 유형',/비지도|군집|클러스터/],['알고리즘',/k\s*-?\s*평균|k\s*-?\s*means|kmeans/i],['사용한 속성',/꽃잎|꽃받침|속성|길이|너비/],['학습·실행',/학습|fit|predict|예측|실행/i],['그룹 수 판단',/거리\s*제곱합|관성|팔꿈치|엘보|군집\s*수|그룹\s*수|그룹의\s*개수|k\s*=?\s*3|3\s*개|세\s*(개|무리|그룹|군집)|품종/]],ex:'핵심어를 모두 넣어 과정을 설명했어요.',hint:'빠진 핵심어를 넣어 다시 써 보세요.'},
+ {id:'4-1',sec:'s4',area:0,pts:12,type:'sort',q:'보충 · 지도학습과 비지도학습의 차이점과 공통점을 정리해 보세요. 각 설명이 어디에 해당하나요? (각 2점)',ex:'정답이 있느냐 없느냐가 가장 큰 차이이고, 데이터에서 패턴을 찾아 모델을 만든다는 점과 전처리가 필요하다는 점은 같아요.',hint:'‘정답(레이블)이 있는가’를 기준으로 나눠 보세요.',lab:'u4'},
+ {id:'4-2',sec:'s4',area:1,pts:8,type:'code',q:'심화 · 군집 결과를 산점도로 그리는 코드를 완성해 보세요. 미니 실험실의 그림처럼 군집마다 색을 다르게 하고 중심을 ★로 표시해요. (각 4점)',code:"centers = model.⟨0⟩        # 군집 중심 좌표\nsns.scatterplot(x='꽃잎 길이', y='꽃잎 너비',\n                hue='⟨1⟩', data=df4)\nplt.scatter(centers[:, 0], centers[:, 1], marker='*', s=300, c='red')",blanks:[['cluster_centers_'],['predicted']],ex:'학습한 KMeans 모델의 cluster_centers_ 속성에 중심 좌표가 들어 있고, hue에 군집 번호 열을 주면 군집별로 색이 달라져요.',hint:'속성 이름 끝에 밑줄(_)이 붙어요. hue에는 2-3에서 만든 열 이름을 써요.',lab:''}];
+const TOTAL=QS.reduce((s,q)=>s+q.pts,0);
+
+/* ---------- render questions ---------- */
+const optHtml=(q)=>`<div class="opts" role="radiogroup">${q.opts.map((o,j)=>`<label class="opt" data-j="${j}"><input type="radio" name="r${q.id}" value="${j}"><span>${q.code?`<code>${esc(o)}</code>`:esc(o)}</span></label>`).join('')}</div>`;
+const hlPart=t=>t.split('\n').map(l=>{const i=l.search(/(^|\s)#\s/);return i<0?esc(l):esc(l.slice(0,i))+'<span class="cm">'+esc(l.slice(i))+'</span>'}).join('\n');
+const codeHtml=q=>{const parts=q.code.split(/⟨(\d)⟩/);let h='';parts.forEach((p,i)=>{if(i%2){const b=+p,w=Math.max(4,...q.blanks[b].map(a=>a.length))+2;h+=`<input type="text" data-b="${b}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸 ${b+1}" style="width:calc(${w}ch + 16px)">`}else h+=hlPart(p)});return`<pre class="cb">${h}</pre>`};
+const body=q=>{switch(q.type){
+ case'mc':return optHtml(q);
+ case'match':return`<ul class="keys">${KEYS.map((k,i)=>`<li><b>${KL[i]}</b>${k}</li>`).join('')}</ul><div class="mt">${q.items.map((it,i)=>`<label>${it[0]}<select data-i="${i}"><option value="">선택</option>${KL.map((l,j)=>`<option value="${j}">${l}</option>`).join('')}</select></label>`).join('')}</div>`;
+ case'order':return`<ol class="ord"></ol>`;
+ case'code':return codeHtml(q);
+ case'num':return`<div class="numrow"><input class="num" type="text" inputmode="decimal" autocomplete="off" aria-label="답"><span>${q.unit}</span></div>`;
+ case'text':return`<textarea aria-label="서술형 답" maxlength="2000"></textarea><div class="chips">${q.rubric.map(r=>`<span class="chip">${r[0]}</span>`).join('')}</div>`;
+ case'sort':return`<div class="srt">${SORT.map((s,i)=>`<div class="r" data-i="${i}"><span>${s[0]}</span><div class="seg">${SORTL.map((l,j)=>`<label><input type="radio" name="s${i}" value="${j}">${l}</label>`).join('')}</div></div>`).join('')}</div>`}};
+$$('.qs').forEach(box=>{box.innerHTML=QS.filter(q=>q.sec===box.dataset.sec).map(q=>`<article class="q" id="q${q.id}" data-id="${q.id}"><div class="qh"><h3><span class="n">${q.id}</span>${esc(q.q)}</h3><span class="pts">${q.pts}점</span></div>${body(q)}<div class="fb" aria-live="polite"></div></article>`).join('')});
+const el=q=>document.getElementById('q'+q.id);
+const EMPTY=document.getElementById('resBox').innerHTML;
+
+/* order list */
+let ORD={};
+const drawOrd=(q,cls)=>{const ol=$('.ord',el(q)),o=ORD[q.id];ol.innerHTML=o.map((s,i)=>`<li class="${cls?cls[i]:''}"><span>${STEPS[s]}</span><span class="mv"><button type="button" data-d="-1" data-i="${i}" ${i===0||locked?'disabled':''} aria-label="${STEPS[s]} 위로">↑</button><button type="button" data-d="1" data-i="${i}" ${i===o.length-1||locked?'disabled':''} aria-label="${STEPS[s]} 아래로">↓</button></span></li>`).join('')};
+
+/* ---------- state ---------- */
+const KEY='ml-review-v1';
+const collect=q=>{const e=el(q);switch(q.type){
+ case'mc':{const c=$('input:checked',e);return c?+c.value:null}
+ case'match':return $$('select',e).map(s=>s.value===''?null:+s.value);
+ case'order':return ORD[q.id].slice();
+ case'code':return $$('input[data-b]',e).map(i=>i.value);
+ case'num':return $('.num',e).value;
+ case'text':return $('textarea',e).value;
+ case'sort':return SORT.map((_,i)=>{const c=$(`input[name="s${i}"]:checked`,e);return c?+c.value:null})}};
+const restore=(q,v)=>{if(v==null)return;const e=el(q);try{switch(q.type){
+ case'mc':{const r=$(`input[value="${v}"]`,e);if(r)r.checked=true;break}
+ case'match':$$('select',e).forEach((s,i)=>{s.value=v[i]==null?'':v[i]});break;
+ case'order':if(Array.isArray(v)&&v.length===6&&[...v].sort().join()==='0,1,2,3,4,5')ORD[q.id]=v.slice();break;
+ case'code':$$('input[data-b]',e).forEach((i,k)=>{i.value=v[k]||''});break;
+ case'num':$('.num',e).value=v;break;
+ case'text':$('textarea',e).value=v;break;
+ case'sort':v.forEach((x,i)=>{if(x!=null){const r=$(`input[name="s${i}"][value="${x}"]`,e);if(r)r.checked=true}});break}}catch(_){}};
+let touched={},graded=false,last=null,locked=false,sub=null,pendingSid='';
+const answered=q=>{const v=collect(q);switch(q.type){
+ case'mc':case'num':return v!=null&&String(v).trim()!=='';
+ case'match':case'sort':return v.every(x=>x!=null);
+ case'order':return !!touched[q.id];
+ case'code':return v.every(x=>x.trim()!=='');
+ case'text':return v.trim().length>0}};
+const save=()=>{try{const a={};QS.forEach(q=>{a[q.id]=collect(q)});localStorage.setItem(KEY,JSON.stringify({a,touched,nm:$('#nm').value,no:$('#no').value,plan:$('#plan').value,show:$('#showAns').checked,sub,pend:pendingSid}))}catch(_){}};
+const progress=()=>{const n=QS.filter(answered).length;$('#progTxt').textContent=`${n} / ${QS.length} 문항`;$('#progBar').style.width=n/QS.length*100+'%';if(!graded)$('#totNote').textContent=`제출 전이에요. 답한 문항 ${n} / ${QS.length}`};
+
+/* ---------- grading ---------- */
+const clean=s=>String(s).replace(/[\s'"‘’“”`]/g,'');
+const gradeQ=q=>{const v=collect(q);let got=0,parts=[];switch(q.type){
+ case'mc':parts=[v===q.ans];got=parts[0]?q.pts:0;break;
+ case'match':parts=q.items.map((it,i)=>v[i]===it[1]);got=parts.filter(Boolean).length*q.pts/q.items.length;break;
+ case'order':parts=v.map((s,i)=>s===i);{const c=parts.filter(Boolean).length;got=c===6?q.pts:Math.floor(q.pts*c/6)}break;
+ case'code':parts=q.blanks.map((a,i)=>a.some(x=>clean(x)===clean(v[i])));got=parts.filter(Boolean).length*q.pts/q.blanks.length;break;
+ case'num':{const x=parseFloat(String(v).replace(/,/g,'').trim());parts=[Number.isFinite(x)&&Math.abs(x-q.target())<=q.tol];got=parts[0]?q.pts:0;break}
+ case'text':{const t=v.trim();parts=q.rubric.map(r=>t.length>=20&&r[1].test(t));got=parts.filter(Boolean).length*q.pts/q.rubric.length;break}
+ case'sort':parts=SORT.map((s,i)=>v[i]===s[1]);got=parts.filter(Boolean).length*q.pts/SORT.length;break}
+ got=Math.round(got*10)/10;return{q,got,parts,v}};
+const ansText=q=>{switch(q.type){
+ case'mc':return q.code?`<code>${esc(q.opts[q.ans])}</code>`:esc(q.opts[q.ans]);
+ case'match':return q.items.map(it=>`${it[0]} – ${KL[it[1]]}`).join(', ');
+ case'order':return STEPS.join(' → ');
+ case'code':return q.blanks.map((b,i)=>`빈칸 ${i+1}: <code>${esc(b[0])}</code>`).join(', ');
+ case'num':return q.fmt()+(q.unit?q.unit:'');
+ case'text':return '핵심어 '+q.rubric.map(r=>r[0]).join(', ')+'이(가) 드러나게 써요.';
+ case'sort':return SORT.map(s=>`${s[0]} → ${SORTL[s[1]]}`).join('<br>')}};
+const paint=r=>{const {q,got,parts,v}=r,e=el(q),show=$('#showAns').checked,full=got>=q.pts,zero=got===0;
+ e.classList.remove('ok','part','bad');e.classList.add(full?'ok':zero?'bad':'part');
+ switch(q.type){
+  case'mc':$$('.opt',e).forEach(o=>{const j=+o.dataset.j;o.classList.toggle('right',j===q.ans&&(full||show));o.classList.toggle('wrong',j===v&&j!==q.ans)});break;
+  case'match':$$('select',e).forEach((s,i)=>{s.classList.toggle('right',parts[i]);s.classList.toggle('wrong',!parts[i])});break;
+  case'order':drawOrd(q,parts.map(p=>p?'right':'wrong'));break;
+  case'code':$$('input[data-b]',e).forEach((i,k)=>{i.classList.toggle('right',parts[k]);i.classList.toggle('wrong',!parts[k])});break;
+  case'num':$('.num',e).classList.toggle('right',parts[0]);$('.num',e).classList.toggle('wrong',!parts[0]);break;
+  case'text':$$('.chip',e).forEach((c,i)=>c.classList.toggle('on',parts[i]));break;
+  case'sort':$$('.r',e).forEach((x,i)=>{x.classList.toggle('right',parts[i]);x.classList.toggle('wrong',!parts[i])});break}
+ const ex=typeof q.ex==='function'?q.ex():q.ex,link=q.lab!=null&&q.lab!==undefined&&q.lab!==''?` <a href="${lab(q.lab)}" target="_blank" rel="noopener">실험실에서 확인하기 →</a>`:'';
+ let h=full?`<b class="good">정답</b> ${got} / ${q.pts}점. ${ex}`:`<b class="${zero?'no':'midc'}">${zero?'오답':'부분 정답'}</b> ${got} / ${q.pts}점. ${q.hint}${link}`;
+ if(q.type==='text'){const t=v.trim();h=t.length<20?`<b class="no">0 / ${q.pts}점</b> 20자 이상 자세히 써 주세요.`:`<b class="${full?'good':zero?'no':'midc'}">${got} / ${q.pts}점</b> 찾은 핵심어 ${parts.filter(Boolean).length} / ${q.rubric.length}개 (초록색). ${full?ex:q.hint} 키워드로 매긴 참고 점수라 선생님이 최종 확인해요.`}
+ if(!full&&show)h+=`<br><span class="small">정답: ${ansText(q)}</span>`;
+ $('.fb',e).innerHTML=h};
+const unpaint=q=>{const e=el(q);if(!['ok','part','bad'].some(c=>e.classList.contains(c)))return;e.classList.remove('ok','part','bad');$('.fb',e).innerHTML='';$$('.right,.wrong',e).forEach(x=>x.classList.remove('right','wrong'));$$('.chip',e).forEach(c=>c.classList.remove('on'));if(q.type==='order')drawOrd(q)};
+const NEXT=[['실험실 1-4의 유형 퀴즈와 ‘대표 알고리즘 한눈에’ 카드를 다시 보세요.','u4'],['실험실 1-3의 전처리 버튼과 1-5 맨 아래의 전체 코드를 따라 해 보세요.','u5'],['실험실 맨 위 6단계 정거장을 다시 보고, 3-4 서술형을 고쳐 써 보세요.','u1']];
+const DEEP=['심화: 실험실 1-4 k-평균 모드에서 축을 꽃받침 길이·너비로 바꿔 군집이 어떻게 달라지는지 비교해 보세요.','심화: 4-2 코드를 코랩에서 실행해 미니 실험실과 같은 그림이 나오는지 확인해 보세요.','심화: k를 2와 4로 바꿨을 때 결과표가 어떻게 변하는지 보고, 왜 3이 알맞은지 친구에게 설명해 보세요.'];
+const CRIT=['여러 기계학습 알고리즘의 특징을 구별할 수 있다.','문제에 맞는 알고리즘을 골라 코드로 문제를 해결할 수 있다.','문제 해결 과정을 설명하고 근거를 들어 판단할 수 있다.'];
+const summarize=()=>{last=QS.map(gradeQ);
+ const tot=Math.round(last.reduce((s,r)=>s+r.got,0)*10)/10,area=AREAS.map((_,a)=>{const rs=last.filter(r=>r.q.area===a);return[Math.round(rs.reduce((s,r)=>s+r.got,0)*10)/10,rs.reduce((s,r)=>s+r.q.pts,0)]});
+ return{tot,area}};
+const who=()=>(($('#no').value.trim()+' '+$('#nm').value.trim()).trim())||'이름 없음';
+const showResults=(S,info,noScroll)=>{graded=true;last.forEach(paint);const{tot,area}=S;
+ $('#tot').textContent=tot;$('#totNote').textContent=`${info.label} · 만점 문항 ${last.filter(r=>r.got>=r.q.pts).length} / ${QS.length}`;
+ drawAreas(area);$('#ansRow').hidden=false;
+ const rows=area.map(([g,m],a)=>{const ok=g/m>=.8;return`<tr><td><b>${AREAS[a]}</b><br><span class="small mute">${CRIT[a]}</span></td><td>${Math.round(g*10)/10} / ${m}</td><td class="${ok?'yes':'nope'}">${ok?'예':'아니요'}</td><td style="white-space:normal;text-align:left">${ok?DEEP[a]:`보충: ${NEXT[a][0]} <a href="${lab(NEXT[a][1])}" target="_blank" rel="noopener">열기 →</a>`}</td></tr>`}).join('');
+ const wrong=last.filter(r=>r.got<r.q.pts).map(r=>`<a href="#q${r.q.id}">${r.q.id}</a>`).join(', ');
+ $('#resBox').innerHTML=`${info.banner}<div class="sh" style="justify-content:space-between"><h3 style="font-size:22px">${esc(who())} · ${tot} / ${TOTAL}점</h3><span class="small mute">${esc(info.label)}</span></div>
+  <p class="small">80% 이상이면 ‘예’예요. ‘예’는 심화 활동, ‘아니요’는 보충 활동으로 가요.${wrong?` 다시 볼 문항: ${wrong}. 아래 ‘틀린 문제 정답 보기’를 켜면 정답과 해설이 나와요.`:' 모든 문항을 맞혔어요!'}</p>
+  <div class="scroll"><table class="tbl self"><thead><tr><th>내용 요소</th><th>점수</th><th>성취</th><th>다음 활동</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ if(!noScroll)document.getElementById('result').scrollIntoView({block:'start'})};
+
+/* ---------- submit (Google Apps Script web app) ---------- */
+// 선생님이 배포한 Apps Script 웹 앱 주소(https://script.google.com/macros/s/…/exec)를 따옴표 안에 넣으세요.
+// 비워 두면 제출하지 않고 이 화면에서만 채점해요(미리 보기).
+const SUBMIT_URL='https://script.google.com/macros/s/AKfycbxi3kpvgo3A_K3-B-c_xliP8d_qJBtWSHinNVmpFPdeJnbV0fTiSqh3dGghd2Nwbn270g/exec';
+const ID_RE=/^\d{4,10}$/;
+const NUM='①②③④';
+const myAns=(q,v)=>{switch(q.type){
+ case'mc':return v==null?'(고르지 않음)':`${NUM[v]} ${q.opts[v]}`;
+ case'match':return q.items.map((it,i)=>`${it[0]}–${v[i]==null?'?':KL[v[i]]}`).join(', ');
+ case'order':return v.map(s=>STEPS[s]).join(' → ')+(touched[q.id]?'':' (순서를 바꾸지 않음)');
+ case'code':return v.map((x,i)=>`빈칸${i+1}: ${x.trim()||'(비어 있음)'}`).join(', ');
+ case'num':return String(v).trim()||'(비어 있음)';
+ case'text':return v.trim()||'(비어 있음)';
+ case'sort':return v.map((x,i)=>`${i+1}) ${x==null?'?':SORTL[x]}`).join(', ')}};
+const keyAns=q=>{switch(q.type){
+ case'mc':return `${NUM[q.ans]} ${q.opts[q.ans]}`;
+ case'match':return q.items.map(it=>`${it[0]}–${KL[it[1]]}`).join(', ');
+ case'order':return STEPS.join(' → ');
+ case'code':return q.blanks.map((b,i)=>`빈칸${i+1}: ${b[0]}`).join(', ');
+ case'num':return q.fmt()+(q.unit||'');
+ case'text':return '핵심어: '+q.rubric.map(r=>r[0]).join(', ');
+ case'sort':return SORT.map((s,i)=>`${i+1}) ${SORTL[s[1]]}`).join(', ')}};
+const noteOf=r=>{const c=r.parts.filter(Boolean).length;
+ if(r.q.type==='text')return r.v.trim().length<20?'20자 미만이라 0점':`찾은 핵심어 ${c}/${r.q.rubric.length}: ${r.q.rubric.filter((_,i)=>r.parts[i]).map(x=>x[0]).join(', ')||'없음'} (참고 점수)`;
+ return r.parts.length>1?`${c}/${r.parts.length}개 맞음`:''};
+const payload=S=>({v:1,quiz:'기계학습 단원정리',sid:pendingSid,no:$('#no').value.trim(),name:$('#nm').value.replace(/\s+/g,' ').trim(),
+ total:S.tot,max:TOTAL,answered:QS.filter(answered).length,count:QS.length,
+ areas:S.area.map(([g,m],a)=>({name:AREAS[a],got:g,max:m,pass:g/m>=.8})),
+ items:last.map(r=>({id:r.q.id,area:AREAS[r.q.area],pts:r.q.pts,got:r.got,result:r.got>=r.q.pts?'정답':r.got>0?'부분 정답':'오답',answer:myAns(r.q,r.v),key:keyAns(r.q),note:noteOf(r)})),
+ plan:$('#plan').value.trim()});
+const newSid=()=>((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)).replace(/[^A-Za-z0-9_-]/g,'');
+const subInfo=()=>({label:`${sub.attempt}차 제출 · ${sub.at}`,banner:`<p class="sent"><b>제출 완료</b> ${esc(sub.at)}에 ${sub.attempt}차로 제출했어요. 결과는 선생님 구글 드라이브에 저장됐어요.</p>`});
+const PREVIEW={label:'미리 보기 채점',banner:'<p class="warn"><b>미리 보기</b> 제출 주소(SUBMIT_URL)가 비어 있어 이 화면에서만 채점했어요. 결과는 선생님께 전달되지 않아요.</p>'};
+const sbtn=$('#submit'),smsg=$('#subMsg');
+const say=(t,busy)=>{smsg.hidden=!t;smsg.textContent=t||'';smsg.classList.toggle('busy',!!busy)};
+const setLock=on=>{locked=on;$$('.q input,.q select,.q textarea,#nm,#no,#plan').forEach(x=>{x.disabled=on});
+ if(on)$$('.ord button').forEach(b=>{b.disabled=true});else QS.filter(q=>q.type==='order').forEach(q=>drawOrd(q));
+ sbtn.disabled=on;sbtn.textContent=on?'제출 완료':'제출하기';$('#resetAll').textContent=on?'새로 풀기':'모두 지우기'};
+const checkWho=()=>{const no=$('#no'),nm=$('#nm'),m=$('#whoMsg');[no,nm].forEach(x=>x.removeAttribute('aria-invalid'));m.textContent='';
+ const bad=(x,t)=>{x.setAttribute('aria-invalid','true');m.textContent=t;document.querySelector('.hero').scrollIntoView({block:'start'});x.focus({preventScroll:true});return false};
+ if(!ID_RE.test(no.value.trim()))return bad(no,'학번을 숫자로 입력해 주세요. (예: 10312)');
+ const n=nm.value.replace(/\s+/g,' ').trim();
+ if(!n)return bad(nm,'이름을 입력해 주세요.');
+ if(/[\\/:*?"<>|]/.test(n))return bad(nm,'이름에는 \\ / : * ? " < > | 를 쓸 수 없어요.');
+ return true};
+let armT=0;
+const disarm=()=>{clearTimeout(armT);sbtn.dataset.arm='';if(!locked&&!sbtn.disabled)sbtn.textContent='제출하기'};
+const send=async body=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
+ try{const r=await fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(body),signal:ctl.signal});   // text/plain이라 사전 요청(CORS preflight)이 없어요
+  if(!r.ok)throw new Error(`서버가 응답하지 않아요(${r.status}). 잠시 뒤 다시 눌러 주세요.`);
+  return await r.json()}finally{clearTimeout(t)}};
+sbtn.addEventListener('click',async()=>{if(locked||sbtn.disabled||!checkWho())return;
+ if(sbtn.dataset.arm!=='1'){const left=QS.length-QS.filter(answered).length;sbtn.dataset.arm='1';sbtn.textContent=left?`빈 문항 ${left}개 · 그래도 제출`:'정말 제출할까요?';clearTimeout(armT);armT=setTimeout(disarm,4000);return}
+ disarm();const S=summarize();
+ if(!SUBMIT_URL){say('');showResults(S,PREVIEW);return}
+ if(!pendingSid){pendingSid=newSid();save()}
+ sbtn.disabled=true;sbtn.textContent='제출하는 중…';say('제출하고 있어요. 창을 닫지 마세요.',true);
+ try{const j=await send(payload(S));
+  if(!j||!j.ok)throw new Error((j&&j.error)||'제출하지 못했어요. 다시 눌러 주세요.');
+  sub={sid:pendingSid,attempt:j.attempt,at:j.submittedAt};pendingSid='';save();say('');
+  setLock(true);showResults(S,subInfo())}
+ catch(err){sbtn.disabled=false;sbtn.textContent='다시 제출하기';
+  say(err.name==='AbortError'?'응답이 너무 늦어요. 잠시 뒤 다시 눌러 주세요.':err instanceof TypeError?'제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':err.message)}});
+const drawAreas=area=>{$('#areaBars').innerHTML=AREAS.map((n,a)=>{const [g,m]=area?area[a]:[0,QS.filter(q=>q.area===a).reduce((s,q)=>s+q.pts,0)];return`<div class="bar"><span>${n}</span><span class="t"><i style="width:${area?g/m*100:0}%"></i></span><span class="v">${area?Math.round(g*10)/10:'–'} / ${m}</span></div>`}).join('')};
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{if(e.target.id==='no'||e.target.id==='nm'){e.target.removeAttribute('aria-invalid');$('#whoMsg').textContent=''}
+ const a=e.target.closest('.q');if(a)pendingSid='';if(a&&graded){const q=QS.find(x=>x.id===a.dataset.id);if(q)unpaint(q)}save();progress()});
+const marked=q=>['ok','part','bad'].some(c=>el(q).classList.contains(c));
+document.addEventListener('change',e=>{if(e.target.id==='showAns'&&graded&&last){last.forEach(r=>{if(marked(r.q))paint(r)})}save();progress()});
+$$('.ord').forEach(ol=>ol.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b||locked)return;pendingSid='';const q=QS.find(x=>x.id===ol.closest('.q').dataset.id),o=ORD[q.id],i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];touched[q.id]=true;if(graded)unpaint(q);drawOrd(q);const nb=$$(`.ord li`,el(q))[j];if(nb){const f=$(`button[data-d="${b.dataset.d}"]`,nb);(f&&!f.disabled?f:$('button:not([disabled])',nb)).focus()}save();progress()}));
+$('#resetAll').addEventListener('click',()=>{const b=$('#resetAll');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=locked?'답을 지우고 새로 풀까요?':'정말 지울까요?';setTimeout(()=>{b.dataset.arm='';b.textContent=locked?'새로 풀기':'모두 지우기'},3000);return}
+ b.dataset.arm='';try{localStorage.removeItem(KEY)}catch(_){}
+ graded=false;last=null;sub=null;pendingSid='';setLock(false);
+ $$('.q input[type=radio],.q input[type=text],.q textarea').forEach(i=>{if(i.type==='radio')i.checked=false;else i.value=''});$$('.q select').forEach(s=>{s.value=''});
+ touched={};QS.forEach(q=>{if(q.type==='order')ORD[q.id]=q.start.slice();unpaint(q);if(q.type==='order')drawOrd(q)});
+ $('#showAns').checked=false;$('#ansRow').hidden=true;say('');
+ $('#tot').textContent='–';drawAreas(null);$('#resBox').innerHTML=EMPTY;progress();save()});
+
+/* ---------- boot ---------- */
+QS.filter(q=>q.type==='order').forEach(q=>{ORD[q.id]=q.start.slice()});
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){touched=s.touched||{};QS.forEach(q=>restore(q,s.a&&s.a[q.id]));$('#nm').value=s.nm||'';$('#no').value=s.no||'';$('#plan').value=s.plan||'';$('#showAns').checked=!!s.show;sub=s.sub&&s.sub.attempt?s.sub:null;pendingSid=s.pend||''}}catch(_){}
+QS.filter(q=>q.type==='order').forEach(q=>drawOrd(q));
+drawAreas(null);progress();
+if(sub){setLock(true);showResults(summarize(),subInfo(),true)}
+
+/* ---------- mini lab ---------- */
+{
+const ticks=(a,b,n)=>{const raw=(b-a)/n,p=10**Math.floor(Math.log10(raw)),m=raw/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,out=[];for(let v=Math.ceil(a/st-1e-9)*st;v<=b+1e-9;v+=st)out.push(+v.toFixed(6));return out};
+let k=3;const sc=$('#sc'),elb=$('#el');
+const star=(x,y,R)=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.45:R;p+=`${(x+r*Math.cos(a)).toFixed(1)},${(y+r*Math.sin(a)).toFixed(1)} `}return p};
+const drawSc=()=>{const W=sc.clientWidth,H=sc.clientHeight;if(!W)return;const m={l:42,r:12,t:26,b:40},xd=[0.6,7.3],yd=[-0.1,2.7];
+ const sx=v=>m.l+(v-xd[0])/(xd[1]-xd[0])*(W-m.l-m.r),sy=v=>H-m.b-(v-yd[0])/(yd[1]-yd[0])*(H-m.t-m.b),R=KM[k];let g='';
+ for(const t of ticks(1,7,W<480?3:6)){const x=sx(t);g+=`<line class="gl" x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}"/><text x="${x}" y="${H-m.b+18}" text-anchor="middle">${t}</text>`}
+ for(const t of ticks(0,2.5,5)){const y=sy(t);g+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${t}</text>`}
+ g+=`<text x="${W-m.r}" y="${H-6}" text-anchor="end" class="al">꽃잎 길이 (cm)</text><text x="6" y="${m.t-10}" class="al">꽃잎 너비 (cm)</text>`;
+ P.forEach((p,i)=>{g+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="${W<480?3.4:4.4}" fill="${CP[R.a[i]]}" stroke="var(--card)" stroke-width="1"/>`});
+ R.c.forEach(c=>{g+=`<polygon points="${star(sx(c[0]),sy(c[1]),W<480?10:13)}" fill="var(--sun)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`});
+ sc.innerHTML=g};
+const drawEl=()=>{const W=elb.clientWidth,H=elb.clientHeight;if(!W)return;const m={l:44,r:16,t:34,b:34},mx=KM[1].inert;
+ const sx=v=>m.l+(v-1)/5*(W-m.l-m.r),sy=v=>H-m.b-v/mx*(H-m.t-m.b);let g='';
+ for(const t of [0,200,400]){const y=sy(t);g+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${t}</text>`}
+ for(let i=1;i<=6;i++)g+=`<text x="${sx(i)}" y="${H-m.b+18}" text-anchor="middle">k=${i}</text>`;
+ g+=`<text x="6" y="14" class="al">거리 제곱합</text>`;
+ g+=`<path d="${[1,2,3,4,5,6].map((i,j)=>(j?'L':'M')+sx(i).toFixed(1)+' '+sy(KM[i].inert).toFixed(1)).join('')}" fill="none" stroke="var(--ac)" stroke-width="2.5"/>`;
+ for(let i=1;i<=6;i++){const x=sx(i),y=sy(KM[i].inert),on=i===k;g+=`<circle cx="${x}" cy="${y}" r="${on?7:4.5}" fill="${on?'var(--sun)':'var(--ac)'}" stroke="${on?'var(--ink)':'var(--card)'}" stroke-width="2"/>`;
+  if(on||i===1)g+=`<text x="${x+(i===1?12:0)}" y="${i===1?y+5:y-12}" text-anchor="${i===1?'start':'middle'}" class="lb">${KM[i].inert.toFixed(1)}</text>`}
+ elb.innerHTML=g};
+const upd=()=>{const R=KM[k];$('#kkO').textContent=k;$('#inr').textContent=R.inert.toFixed(2);
+ $('#leg').innerHTML=R.c.map((_,j)=>`<span><span class="sw" style="background:${CP[j]}"></span>군집 ${j}</span>`).join('');
+ $('#ct').innerHTML=`<thead><tr><th>군집</th>${SN.map(n=>`<th>${n}</th>`).join('')}<th>합계</th></tr></thead><tbody>${R.tab.map((t,j)=>`<tr><td><span class="sw" style="background:${CP[j]}"></span>군집 ${j}</td>${t.map(v=>`<td>${v}</td>`).join('')}<td>${t[0]+t[1]+t[2]}</td></tr>`).join('')}</tbody>`;
+ drawSc();drawEl()};
+$('#kk').addEventListener('input',e=>{e.stopPropagation();k=+$('#kk').value;upd()});
+const ro=new ResizeObserver(()=>{drawSc();drawEl()});ro.observe(sc);ro.observe(elb);
+upd();
+}
+}
+</script>
+</body>
+</html>
